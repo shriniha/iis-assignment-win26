@@ -1,0 +1,133 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Kitchen along the wall x = wall_x, facing the robot (-X).
+       Front edge of the counter: counter_x. Heights follow the Assignment 2 sheet:
+       counter surface at 0.9 m, fridge door shelves between 0.4 m and 1.2 m. -->
+  <xacro:macro name="kitchen"
+               params="parent counter_height
+                       counter_x:=0.40 counter_depth:=0.60 counter_y:=-0.20 counter_width:=2.00
+                       slab:=0.04 fridge_y:=1.15 fridge_width:=0.60 fridge_height:=1.80
+                       wall:=0.03">
+
+    <xacro:property name="counter_cx" value="${counter_x + counter_depth/2.0}"/>
+    <xacro:property name="wall_x" value="${counter_x + counter_depth}"/>
+    <xacro:property name="cabinet_height" value="${counter_height - slab}"/>
+
+    <!-- Room -->
+    <link name="kitchen_wall">
+      <xacro:solid_box size="0.05 3.4 2.4" origin="0.025 0 1.2" material="wall_beige"/>
+    </link>
+    <joint name="kitchen_wall_joint" type="fixed">
+      <parent link="${parent}"/><child link="kitchen_wall"/>
+      <origin xyz="${wall_x} 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Counter: worktop at counter_height on a base cabinet set back by 5 cm -->
+    <link name="counter_top">
+      <xacro:solid_box size="${counter_depth} ${counter_width} ${slab}"
+                       origin="0 0 ${-slab/2.0}" material="counter_wood"/>
+    </link>
+    <joint name="counter_top_joint" type="fixed">
+      <parent link="${parent}"/><child link="counter_top"/>
+      <origin xyz="${counter_cx} ${counter_y} ${counter_height}" rpy="0 0 0"/>
+    </joint>
+
+    <link name="base_cabinet">
+      <xacro:solid_box size="${counter_depth - 0.05} ${counter_width} ${cabinet_height}"
+                       origin="0.025 0 ${-slab - cabinet_height/2.0}" material="cabinet_white"/>
+      <visual>
+        <origin xyz="${-counter_depth/2.0 + 0.045} 0.5 -0.25" rpy="0 0 0"/>
+        <geometry><box size="0.01 0.30 0.02"/></geometry>
+        <material name="steel"/>
+      </visual>
+      <visual>
+        <origin xyz="${-counter_depth/2.0 + 0.045} -0.5 -0.25" rpy="0 0 0"/>
+        <geometry><box size="0.01 0.30 0.02"/></geometry>
+        <material name="steel"/>
+      </visual>
+    </link>
+    <joint name="base_cabinet_joint" type="fixed">
+      <parent link="counter_top"/><child link="base_cabinet"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Stove and sink, flush with the worktop -->
+    <link name="stove">
+      <visual>
+        <geometry><box size="0.45 0.50 0.004"/></geometry>
+        <material name="finger_black"/>
+      </visual>
+    </link>
+    <joint name="stove_joint" type="fixed">
+      <parent link="counter_top"/><child link="stove"/>
+      <origin xyz="0 -0.68 0.001" rpy="0 0 0"/>
+    </joint>
+    <link name="sink">
+      <visual>
+        <geometry><box size="0.36 0.40 0.004"/></geometry>
+        <material name="steel"/>
+      </visual>
+    </link>
+    <joint name="sink_joint" type="fixed">
+      <parent link="counter_top"/><child link="sink"/>
+      <origin xyz="0 0.75 0.001" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Wall cupboard -->
+    <link name="wall_cupboard">
+      <xacro:solid_box size="0.30 ${counter_width} 0.60" origin="0 0 0" material="cabinet_white"/>
+    </link>
+    <joint name="wall_cupboard_joint" type="fixed">
+      <parent link="${parent}"/><child link="wall_cupboard"/>
+      <origin xyz="${wall_x - 0.15} ${counter_y} 1.80" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Fridge body: hollow shell with two shelves -->
+    <link name="fridge">
+      <xacro:solid_box size="${wall} ${fridge_width} ${fridge_height}"
+                       origin="${counter_depth/2.0 - wall/2.0} 0 ${fridge_height/2.0}" material="fridge_silver"/>
+      <xacro:solid_box size="${counter_depth} ${wall} ${fridge_height}"
+                       origin="0 ${fridge_width/2.0 - wall/2.0} ${fridge_height/2.0}" material="fridge_silver"/>
+      <xacro:solid_box size="${counter_depth} ${wall} ${fridge_height}"
+                       origin="0 ${-fridge_width/2.0 + wall/2.0} ${fridge_height/2.0}" material="fridge_silver"/>
+      <xacro:solid_box size="${counter_depth} ${fridge_width} ${wall}"
+                       origin="0 0 ${fridge_height - wall/2.0}" material="fridge_silver"/>
+      <xacro:solid_box size="${counter_depth} ${fridge_width} 0.10"
+                       origin="0 0 0.05" material="fridge_silver"/>
+      <xacro:solid_box size="0.40 ${fridge_width - 2*wall} 0.02"
+                       origin="0.05 0 0.70" material="steel"/>
+      <xacro:solid_box size="0.40 ${fridge_width - 2*wall} 0.02"
+                       origin="0.05 0 1.20" material="steel"/>
+    </link>
+    <joint name="fridge_joint" type="fixed">
+      <parent link="${parent}"/><child link="fridge"/>
+      <origin xyz="${counter_cx} ${fridge_y} 0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Fridge door, hinged on the side away from the counter, with door shelves -->
+    <link name="fridge_door">
+      <xacro:solid_box size="0.04 ${fridge_width - 0.01} ${fridge_height - 0.12}"
+                       origin="-0.025 ${-fridge_width/2.0} ${fridge_height/2.0 + 0.05}" material="fridge_silver"/>
+      <xacro:solid_box size="0.02 0.02 0.50"
+                       origin="-0.075 ${-fridge_width + 0.06} 1.05" material="steel"/>
+      <xacro:solid_box size="0.10 ${fridge_width - 0.10} 0.02"
+                       origin="0.045 ${-fridge_width/2.0} 0.40" material="steel"/>
+      <xacro:solid_box size="0.10 ${fridge_width - 0.10} 0.02"
+                       origin="0.045 ${-fridge_width/2.0} 0.80" material="steel"/>
+      <xacro:solid_box size="0.10 ${fridge_width - 0.10} 0.02"
+                       origin="0.045 ${-fridge_width/2.0} 1.18" material="steel"/>
+      <xacro:box_inertial mass="8.0" x="0.05" y="${fridge_width}" z="${fridge_height}"
+                          origin="-0.02 ${-fridge_width/2.0} ${fridge_height/2.0}"/>
+    </link>
+    <joint name="fridge_door_hinge_joint" type="revolute">
+      <parent link="fridge"/><child link="fridge_door"/>
+      <origin xyz="${-counter_depth/2.0} ${fridge_width/2.0} 0" rpy="0 0 0"/>
+      <axis xyz="0 0 -1"/>
+      <limit lower="0" upper="1.9" effort="30" velocity="1.0"/>
+      <dynamics damping="4" friction="0"/>
+    </joint>
+
+  </xacro:macro>
+
+</robot>

@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Mast behind the lift carriage with an RGB-D camera on top.
+       camera_link:          housing, +X forward (ROS body convention)
+       camera_optical_frame: +Z forward, +X right, +Y down (ROS optical convention) -->
+  <xacro:macro name="camera" params="parent mast_x mast_bottom camera_z camera_pitch">
+
+    <xacro:property name="mast_length" value="${camera_z - mast_bottom}"/>
+
+    <link name="mast_link">
+      <xacro:solid_box size="0.04 0.08 ${mast_length}" origin="0 0 ${mast_length/2.0}"
+                       material="base_grey"/>
+      <xacro:box_inertial mass="1.0" x="0.04" y="0.08" z="${mast_length}"
+                          origin="0 0 ${mast_length/2.0}"/>
+    </link>
+    <joint name="mast_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="mast_link"/>
+      <origin xyz="${mast_x} 0 ${mast_bottom}" rpy="0 0 0"/>
+    </joint>
+
+    <link name="camera_link">
+      <xacro:solid_box size="0.04 0.12 0.04" origin="-0.02 0 0" material="palm_dark"/>
+      <xacro:box_inertial mass="0.2" x="0.04" y="0.12" z="0.04" origin="-0.02 0 0"/>
+    </link>
+    <joint name="camera_joint" type="fixed">
+      <parent link="mast_link"/>
+      <child link="camera_link"/>
+      <origin xyz="0.06 0 ${mast_length}" rpy="0 ${camera_pitch} 0"/>
+    </joint>
+
+    <link name="camera_optical_frame"/>
+    <joint name="camera_optical_joint" type="fixed">
+      <parent link="camera_link"/>
+      <child link="camera_optical_frame"/>
+      <origin xyz="0.005 0 0" rpy="${-pi/2.0} 0 ${-pi/2.0}"/>
+    </joint>
+  </xacro:macro>
+
+</robot>
