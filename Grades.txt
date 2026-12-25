@@ -5,4 +5,8 @@ Assignment 2: 2/3
 - Incomplete or no model of kitchen
 - Fixed base does not support complete model of kitchen
 
-Assignment 3: 0/3 (Too late submission!)
+Assignment 3: 0/3 
+
+- Too late submission!
+- I see no commit in the past!
+
